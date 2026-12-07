@@ -173,7 +173,7 @@ h2{font-size:20px;font-weight:900}
   <div class="hud" style="--cut:24px;padding:22px">
     <span class="chip amber">★ HIDDEN STAGE</span>
     <h1 style="margin-top:10px">범인이 잠근<br><span class="glow">RGB 색 자물쇠</span>를 풀어라!</h1>
-    <p class="story" style="margin-top:10px">우리 반 수사관들이 힘을 모아 <b>범인을 지목</b>했어요! 그런데 범인은 도망치면서 복도를 <b>색 자물쇠 5개</b>로 잠가 버렸어요.<br>자물쇠마다 정해진 <b>색 열쇠</b>가 있어요. 교실에서 같은 색 물건을 찾아 카메라로 비추면 자물쇠가 풀려요!</p>
+    <p class="story" style="margin-top:10px">우리 반 수사관들이 힘을 모아 <b>범인을 붙잡았어요!</b> 그런데 그림은 범인에게 없었어요. 범인은 그림을 <b>비밀의 방</b>에 숨기고, 그 방으로 가는 복도를 <b>색 자물쇠 5개</b>로 잠가 두었대요.<br>자물쇠마다 정해진 <b>색 열쇠</b>가 있어요. 교실에서 같은 색 물건을 찾아 카메라로 비추면 자물쇠가 풀려요!</p>
     <div class="locks" style="margin-top:14px"><i>🔒</i><i>🔒</i><i>🔒</i><i>🔒</i><i>🔒</i></div>
   </div>
 
@@ -625,7 +625,7 @@ h2{font-size:20px;font-weight:900}
       '<div class="hud ' + (opened === ROUNDS ? 'green' : 'amber') + '" style="--cut:24px;text-align:center">' +
         '<div class="locks">' + S.results.map(function (r) { return '<i class="' + (r.score >= UNLOCK ? 'ok' : 'no') + '">' + (r.score >= UNLOCK ? '🔓' : '🔒') + '</i>'; }).join('') + '</div>' +
         '<p class="muted" style="margin-top:8px">평균 일치율</p><div class="avg glow">' + avg.toFixed(1) + '<small>%</small></div>' +
-        '<p style="font-weight:900;margin-top:4px">' + (opened === ROUNDS ? '🎉 자물쇠 5개를 모두 풀었어요! 범인이 달아난 길이 열렸어요!' : '자물쇠 ' + opened + '개를 풀었어요. 다시 도전해서 모두 풀어 봐요!') + '</p>' +
+        '<p style="font-weight:900;margin-top:4px">' + (opened === ROUNDS ? '🎉 자물쇠 5개를 모두 풀었어요! 비밀의 방으로 가는 복도가 열렸어요. 이제 거울로 비밀의 문을 열 차례! (STAGE 3)' : '자물쇠 ' + opened + '개를 풀었어요. 다시 도전해서 모두 풀어 봐요!') + '</p>' +
       '</div>' +
       '<div class="hud dim">' + S.results.map(function (r, i) {
         return '<div class="sumrow"><span class="orb faint">' + (i + 1) + '</span><span class="sw" style="background:' + r.target.hex + '"></span><span class="sw" style="background:' + (r.mine ? rgbCss(r.mine) : '#222') + '"></span><span class="faint" style="font-size:12px">' + (LEVELS[S.level].names ? esc(r.target.name) : '') + (r.auto ? ' ⏱' : '') + '</span><span class="pc" style="color:' + (r.score >= UNLOCK ? 'var(--green)' : 'var(--red)') + '">' + r.score.toFixed(1) + '%</span></div>';
