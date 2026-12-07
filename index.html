@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#040a16">
+<meta name="referrer" content="no-referrer">
+<title>루미나 아틀리에 · HIDDEN STAGE · RGB 색 자물쇠</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* =========================================================
+ * 루미나 아틀리에 HIDDEN STAGE · RGB 색 자물쇠
+ * (GitHub Pages에 올리는 카메라 게임 화면 · 기록은 Apps Script로 전송)
+ * 사진은 이 기기 메모리에서만 잠깐 쓰고 바로 지움. 서버에는 R·G·B 숫자만 보냄.
+ * ========================================================= */
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#040a16;--panel:#071428;--cy:#3ee6ff;--cyDim:rgba(62,230,255,.32);--ink:#e8fbff;--soft:#a4cbdb;--faint:#5f8aa0;
+  --amber:#ffb547;--red:#ff4d6d;--green:#5cff9d;--glow:0 0 10px rgba(62,230,255,.55);
+}
+html,body{height:100%;background:var(--bg);color:var(--ink);font-family:'Noto Sans KR','Apple SD Gothic Neo',sans-serif;-webkit-font-smoothing:antialiased;overscroll-behavior:none}
+body{background:
+  radial-gradient(700px 420px at 85% -10%,rgba(30,120,200,.25),transparent 60%),
+  linear-gradient(rgba(62,230,255,.035) 1px,transparent 1px) 0 0/40px 40px,
+  linear-gradient(90deg,rgba(62,230,255,.035) 1px,transparent 1px) 0 0/40px 40px,var(--bg);background-attachment:fixed}
+button{font-family:inherit;border:none;background:none;color:inherit;cursor:pointer}
+.orb{font-family:'Orbitron','Noto Sans KR',sans-serif;letter-spacing:.5px}
+.hidden{display:none!important}
+.glow{color:var(--cy);text-shadow:var(--glow)}
+.muted{color:var(--soft)} .faint{color:var(--faint)}
+
+/* HUD 패널 · 버튼 (본 앱과 같은 잘린 모서리) */
+.hud{--cut:16px;--bc:var(--cy);--bgc:var(--panel);position:relative;isolation:isolate;padding:18px;filter:drop-shadow(0 0 6px rgba(62,230,255,.25))}
+.hud::before,.hud::after{content:'';position:absolute;pointer-events:none}
+.hud::before{inset:0;z-index:-2;background:var(--bc);clip-path:polygon(var(--cut) 0,100% 0,100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,0 100%,0 var(--cut))}
+.hud::after{inset:1.6px;z-index:-1;background:var(--bgc);clip-path:polygon(calc(var(--cut) - 1px) 0,100% 0,100% calc(100% - var(--cut) + 1px),calc(100% - var(--cut) + 1px) 100%,0 100%,0 calc(var(--cut) - 1px))}
+.hud.amber{--bc:var(--amber)} .hud.red{--bc:var(--red)} .hud.green{--bc:var(--green)} .hud.dim{--bc:var(--cyDim);filter:none}
+.hbtn{--cut:10px;--bc:var(--cy);--bgc:#06182c;position:relative;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 22px;font-weight:700;font-size:17px;color:var(--cy);text-shadow:0 0 6px rgba(62,230,255,.6);text-decoration:none;filter:drop-shadow(0 0 5px rgba(62,230,255,.35));transition:transform .1s}
+.hbtn::before,.hbtn::after{content:'';position:absolute;pointer-events:none}
+.hbtn::before{inset:0;z-index:-2;background:var(--bc);clip-path:polygon(var(--cut) 0,100% 0,100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,0 100%,0 var(--cut))}
+.hbtn::after{inset:1.6px;z-index:-1;background:var(--bgc);clip-path:polygon(calc(var(--cut) - 1px) 0,100% 0,100% calc(100% - var(--cut) + 1px),calc(100% - var(--cut) + 1px) 100%,0 100%,0 calc(var(--cut) - 1px))}
+.hbtn:active{transform:translateY(1px)}
+.hbtn.fill{--bgc:linear-gradient(180deg,#155d72,#0a3247);color:#fff}
+.hbtn.amber{--bc:var(--amber);color:var(--amber);text-shadow:0 0 6px rgba(255,181,71,.6)}
+.hbtn.dim{--bc:var(--cyDim);color:var(--soft);text-shadow:none;filter:none}
+.hbtn:disabled{opacity:.4}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border:1px solid var(--cyDim);color:var(--soft);font-size:12.5px;background:rgba(62,230,255,.06);clip-path:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px)}
+.chip.amber{border-color:rgba(255,181,71,.6);color:var(--amber);background:rgba(255,181,71,.08)}
+.chip.green{border-color:rgba(92,255,157,.6);color:var(--green);background:rgba(92,255,157,.08)}
+.chip.red{border-color:rgba(255,77,109,.6);color:var(--red);background:rgba(255,77,109,.08)}
+.chip.lv-sprout{border-color:rgba(190,242,100,.7);color:#bef264}
+.chip.lv-leaf{border-color:rgba(92,255,157,.7);color:#5cff9d}
+.chip.lv-tree{border-color:rgba(62,230,255,.7);color:#3ee6ff}
+.chip.lv-fruit{border-color:rgba(255,122,89,.75);color:#ff8f6b}
+
+/* ── 페이지(인트로·결과) ── */
+.page{min-height:100%;padding:calc(18px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand .t1{font-family:'Orbitron';font-weight:700;font-size:13px;letter-spacing:1.5px;color:var(--cy)}
+.brand .t2{font-size:12px;color:var(--soft)}
+h1{font-size:27px;font-weight:900;line-height:1.25;letter-spacing:-.4px}
+h2{font-size:20px;font-weight:900}
+.story{font-size:15px;line-height:1.75;color:var(--soft)}
+.story b{color:var(--ink)}
+.rules{list-style:none;display:flex;flex-direction:column;gap:9px;font-size:14.5px;line-height:1.55}
+.rules li{display:flex;gap:10px}
+.rules .n{flex:none;width:24px;height:24px;display:grid;place-items:center;border:1.4px solid var(--cy);color:var(--cy);font-family:'Orbitron';font-size:12px}
+.note{font-size:12.5px;color:var(--faint);line-height:1.6}
+.note b{color:var(--soft)}
+.lvsel{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.lvsel button{padding:10px 4px;border:1.4px solid var(--cyDim);font-size:13px;line-height:1.3;color:var(--soft)}
+.lvsel button small{display:block;font-size:10.5px;color:var(--faint)}
+.lvsel button.on{border-color:var(--cy);color:var(--ink);background:rgba(62,230,255,.1);box-shadow:inset 0 0 10px rgba(62,230,255,.2)}
+.who{display:flex;flex-wrap:wrap;gap:6px}
+.err{color:var(--red);font-size:14px;line-height:1.6}
+.locks{display:flex;gap:8px;justify-content:center;margin:2px 0}
+.locks i{width:34px;height:40px;display:grid;place-items:center;font-style:normal;font-size:20px;border:1.4px solid var(--cyDim);background:rgba(62,230,255,.05)}
+.locks i.ok{border-color:var(--green);background:rgba(92,255,157,.1)}
+.locks i.no{border-color:rgba(255,77,109,.6);background:rgba(255,77,109,.08)}
+
+/* ── 플레이(카메라) 화면 ── */
+#play{position:fixed;inset:0;background:#000;overflow:hidden;touch-action:none;z-index:10}
+#cam,#freeze{position:absolute;inset:0;width:100%;height:100%}
+#cam{object-fit:cover}
+#freeze{pointer-events:none}
+.topbar{position:absolute;left:0;right:0;top:0;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;background:linear-gradient(180deg,rgba(4,10,22,.85),rgba(4,10,22,0));display:flex;flex-direction:column;gap:8px;z-index:3}
+.topbar .row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.rnd{font-family:'Orbitron';font-weight:700;font-size:14px;color:var(--cy);text-shadow:var(--glow)}
+.sec{font-family:'Orbitron';font-weight:900;font-size:26px;min-width:64px;text-align:right}
+.sec.hurry{color:var(--red);text-shadow:0 0 10px rgba(255,77,109,.7)}
+.bar{height:7px;background:rgba(62,230,255,.15);overflow:hidden}
+.bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--cy),#7af0ff);box-shadow:var(--glow);transform-origin:left}
+.bar.hurry i{background:linear-gradient(90deg,var(--red),#ff8aa0)}
+.cards{position:absolute;left:12px;right:12px;top:calc(92px + env(safe-area-inset-top));display:flex;justify-content:space-between;z-index:3;pointer-events:none}
+.ccard{width:118px;padding:8px;background:rgba(4,10,22,.78);border:1.4px solid var(--cyDim);backdrop-filter:blur(4px)}
+.ccard .lb{font-size:11.5px;color:var(--soft);margin-bottom:6px;display:flex;justify-content:space-between}
+.ccard .sw{height:58px;border:1.5px solid rgba(255,255,255,.75);display:grid;place-items:center;font-size:24px;font-weight:900;transition:background .15s}
+.ccard .nm{font-size:12px;margin-top:5px;min-height:17px;text-align:center}
+.ccard.memory .sw{background:repeating-linear-gradient(-45deg,#0c1b30 0 8px,#122640 8px 16px)!important;color:var(--amber)}
+.livepct{font-family:'Orbitron';font-weight:700;color:var(--green)}
+#reticle{position:absolute;left:50%;top:50%;width:var(--rd);height:var(--rd);margin:calc(var(--rd) / -2) 0 0 calc(var(--rd) / -2);z-index:2;pointer-events:none}
+#reticle .ring{position:absolute;inset:0;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px rgba(0,0,0,.55),inset 0 0 0 2px rgba(0,0,0,.45)}
+#reticle .tick{position:absolute;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.5)}
+#reticle .t1,#reticle .t2{left:50%;width:3px;height:22px;margin-left:-1.5px}
+#reticle .t1{top:-30px} #reticle .t2{bottom:-30px}
+#reticle .t3,#reticle .t4{top:50%;height:3px;width:22px;margin-top:-1.5px}
+#reticle .t3{left:-30px} #reticle .t4{right:-30px}
+.bottom{position:absolute;left:0;right:0;bottom:0;padding:16px 16px calc(22px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:10px;background:linear-gradient(0deg,rgba(4,10,22,.85),rgba(4,10,22,0));z-index:3}
+.hint{font-size:13.5px;color:var(--soft);text-align:center;text-shadow:0 1px 3px #000}
+#shutter{width:78px;height:78px;border-radius:50%;border:4px solid #fff;display:grid;place-items:center;box-shadow:0 0 18px rgba(62,230,255,.6)}
+#shutter i{width:60px;height:60px;border-radius:50%;background:#fff;transition:transform .1s}
+#shutter:active i{transform:scale(.88)}
+.flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:6}
+.flash.go{animation:flash .35s ease-out}
+@keyframes flash{0%{opacity:.85}100%{opacity:0}}
+
+/* 라운드 시작 카운트다운 */
+#cue{position:absolute;inset:0;z-index:8;background:rgba(4,10,22,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center}
+#cue .big{width:min(62vw,250px);aspect-ratio:1;border:3px solid #fff;box-shadow:0 0 30px rgba(255,255,255,.25)}
+#cue .num{font-family:'Orbitron';font-size:54px;font-weight:900;color:var(--cy);text-shadow:var(--glow)}
+#cue .memo{color:var(--amber);font-weight:700}
+
+/* 라운드 결과 */
+#rres{position:absolute;inset:0;z-index:7;display:flex;align-items:flex-end;justify-content:center;padding:16px 12px calc(16px + env(safe-area-inset-bottom));background:linear-gradient(0deg,rgba(4,10,22,.95) 40%,rgba(4,10,22,.25))}
+#rres .hud{width:100%;max-width:520px;animation:pop .25s ease-out}
+@keyframes pop{0%{transform:translateY(16px);opacity:0}100%{transform:none;opacity:1}}
+.pair{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin:8px 0 12px}
+.pair .c{text-align:center}
+.pair .c .sw{height:84px;border:2px solid rgba(255,255,255,.8);margin-bottom:6px}
+.pair .c .lb{font-size:12.5px;color:var(--soft)}
+.pair .c .v{font-family:'Orbitron';font-size:12.5px;margin-top:2px}
+.pair .vs{font-family:'Orbitron';color:var(--faint);font-size:13px}
+.score{font-family:'Orbitron';font-weight:900;font-size:46px;text-align:center;line-height:1.05}
+.score small{font-size:20px}
+.verdict{text-align:center;font-weight:900;font-size:17px;margin-top:2px}
+.chan{display:grid;grid-template-columns:20px 1fr 52px;gap:4px 8px;align-items:center;font-size:12px;margin-top:12px}
+.chan .k{font-family:'Orbitron';font-weight:700}
+.chan .tr{position:relative;height:16px;background:rgba(255,255,255,.06)}
+.chan .tr .t,.chan .tr .m{position:absolute;left:0;height:7px}
+.chan .tr .t{top:0;opacity:.55} .chan .tr .m{bottom:0}
+.chan .d{font-family:'Orbitron';text-align:right}
+.tip{font-size:13.5px;color:var(--soft);margin-top:10px;line-height:1.6;text-align:center}
+.tip b{color:var(--ink)}
+
+/* 결과 화면 */
+.sumrow{display:grid;grid-template-columns:28px 46px 46px 1fr auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid rgba(62,230,255,.12);font-size:13.5px}
+.sumrow .sw{height:30px;border:1.5px solid rgba(255,255,255,.7)}
+.sumrow .pc{font-family:'Orbitron';font-weight:700;text-align:right}
+.avg{font-family:'Orbitron';font-weight:900;font-size:52px;text-align:center;line-height:1.1}
+.avg small{font-size:22px}
+.ranks{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ranks .n{font-family:'Orbitron';font-weight:900;font-size:30px;color:var(--cy)}
+.top5{font-size:14px}
+.top5 div{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dashed rgba(62,230,255,.15)}
+.top5 .me{color:var(--amber);font-weight:700}
+.spinner{width:20px;height:20px;border:3px solid var(--cyDim);border-top-color:var(--cy);border-radius:50%;animation:spin 1s linear infinite;display:inline-block;vertical-align:middle}
+@keyframes spin{to{transform:rotate(360deg)}}
+.toast{position:fixed;left:50%;bottom:calc(120px + env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(7,20,40,.97);border:1.5px solid var(--cy);padding:10px 16px;z-index:50;font-size:14px;max-width:90vw;text-align:center}
+
+/* 카메라를 못 쓸 때(사진 올리기) */
+#fbPick{z-index:4}
+</style>
+</head>
+<body>
+
+<!-- ============ 인트로 ============ -->
+<section id="intro" class="page">
+  <div class="brand">
+    <svg width="34" height="34" viewBox="0 0 64 64" style="mix-blend-mode:screen"><circle cx="25" cy="25" r="15" fill="#ff3b3b" opacity=".8"/><circle cx="39" cy="25" r="15" fill="#2bff6a" opacity=".8"/><circle cx="32" cy="37" r="15" fill="#3b6bff" opacity=".8"/></svg>
+    <div><div class="t1">LUMINA ATELIER</div><div class="t2">루미나 아틀리에 · 히든 스테이지</div></div>
+  </div>
+  <div class="hud" style="--cut:24px;padding:22px">
+    <span class="chip amber">★ HIDDEN STAGE</span>
+    <h1 style="margin-top:10px">범인이 잠근<br><span class="glow">RGB 색 자물쇠</span>를 풀어라!</h1>
+    <p class="story" style="margin-top:10px">우리 반 수사관들이 힘을 모아 <b>범인을 지목</b>했어요! 그런데 범인은 도망치면서 복도를 <b>색 자물쇠 5개</b>로 잠가 버렸어요.<br>자물쇠마다 정해진 <b>색 열쇠</b>가 있어요. 교실에서 같은 색 물건을 찾아 카메라로 비추면 자물쇠가 풀려요!</p>
+    <div class="locks" style="margin-top:14px"><i>🔒</i><i>🔒</i><i>🔒</i><i>🔒</i><i>🔒</i></div>
+  </div>
+
+  <div class="hud dim" id="whoBox">
+    <div class="who" id="who"></div>
+    <div id="testLv" class="hidden" style="margin-top:12px">
+      <p class="note" style="margin-bottom:8px">🧪 <b>테스트 모드</b> · 루미나 아틀리에를 거치지 않고 열어서 기록은 저장되지 않아요. 난이도를 골라 연습해 보세요.</p>
+      <div class="lvsel" id="lvsel"></div>
+    </div>
+  </div>
+
+  <div class="hud dim">
+    <h2 style="font-size:17px;margin-bottom:10px">미션 방법</h2>
+    <ul class="rules" id="rules"></ul>
+  </div>
+
+  <p class="note">📷 사진은 <b>이 폰 안에서 색을 읽는 데만</b> 잠깐 쓰고 바로 지워요. 선생님에게는 <b>R·G·B 숫자와 점수만</b> 전송돼요.<br>🚫 다른 폰·모니터 <b>화면을 찍으면 안 돼요.</b> 진짜 물건만 찾아 주세요!</p>
+  <div class="err" id="introErr"></div>
+  <button class="hbtn fill" id="btnStart" style="width:100%;font-size:19px" disabled><span class="spinner"></span> 준비 중…</button>
+</section>
+
+<!-- ============ 플레이 ============ -->
+<section id="play" class="hidden">
+  <video id="cam" playsinline muted autoplay></video>
+  <canvas id="freeze"></canvas>
+  <div id="reticle"><div class="ring"></div><i class="tick t1"></i><i class="tick t2"></i><i class="tick t3"></i><i class="tick t4"></i></div>
+  <div class="topbar">
+    <div class="row"><span class="rnd" id="rnd">LOCK 1 / 5</span><span class="sec" id="sec">20</span></div>
+    <div class="bar" id="bar"><i id="barFill"></i></div>
+  </div>
+  <div class="cards">
+    <div class="ccard" id="tCard"><div class="lb"><span>🎯 목표 색</span></div><div class="sw" id="tSw"></div><div class="nm" id="tNm"></div></div>
+    <div class="ccard" id="lCard"><div class="lb"><span>🔍 조준 중</span><span class="livepct" id="livePct"></span></div><div class="sw" id="lSw"></div><div class="nm faint orb" id="lVal" style="font-size:11px"></div></div>
+  </div>
+  <div class="bottom">
+    <div class="hint" id="hint">가운데 동그라미 안에 물건을 가득 채우고 찰칵!</div>
+    <button id="shutter" aria-label="촬영"><i></i></button>
+    <button class="hbtn fill hidden" id="fbPick">📷 사진 찍기</button>
+    <button class="hbtn fill hidden" id="fbUse">✔ 이 색으로 결정</button>
+    <input type="file" id="fbFile" accept="image/*" capture="environment" class="hidden">
+  </div>
+  <div class="flash" id="flash"></div>
+  <div id="cue" class="hidden"></div>
+  <div id="rres" class="hidden"></div>
+</section>
+
+<!-- ============ 최종 결과 ============ -->
+<section id="end" class="page hidden"></section>
+
+<canvas id="probe" width="32" height="32" class="hidden"></canvas>
+
+<script>
+(function () {
+  'use strict';
+  /* ------------------------------------------------------------------
+   * 설정
+   * ------------------------------------------------------------------ */
+  var ROUNDS = 5;
+  var LEVELS = {
+    sprout: { label: '🌱 새싹', time: 30, hideAfter: null, live: true,  names: true,  desc: '30초 · 색 이름 · 실시간 점수' },
+    leaf:   { label: '🌿 떡잎', time: 20, hideAfter: null, live: false, names: true,  desc: '20초 · 색 이름' },
+    tree:   { label: '🌳 나무', time: 20, hideAfter: 4,    live: false, names: false, desc: '20초 · 4초 뒤 색 가림' },
+    fruit:  { label: '🍎 열매', time: 15, hideAfter: 0,    live: false, names: false, desc: '15초 · 시작하면 색 가림' }
+  };
+  // 교실에서 찾을 만한 색 (서버 Code.gs의 HIDDEN_PALETTE와 같아야 함 · 테스트 모드에서만 이 목록을 씀)
+  var PALETTE = {
+    easy: [['토마토 빨강','#d8473b'],['귤 주황','#ea8a2e'],['레몬 노랑','#e8c93a'],['새싹 연두','#8cc63f'],['풀잎 초록','#3f9a52'],['하늘 파랑','#4a9ad8'],
+           ['바다 파랑','#3558b0'],['포도 보라','#7a52a8'],['딸기우유 분홍','#e889a8'],['나무 갈색','#8a5a3a'],['먹물 검정','#2a2a2e'],['종이 흰색','#e8e8e4']],
+    hard: [['살구색','#f0b48a'],['베이지','#d9c6a2'],['올리브','#8a8a3e'],['청록','#2f9c9a'],['남색','#2c3a6e'],['자주','#9a3a6a'],
+           ['연보라','#b8a6d8'],['민트','#9ed8c2'],['카키','#6f6a4a'],['회색','#8c8c8c'],['버건디','#7a2a36'],['머스터드','#c9a23a']]
+  };
+  var DEFAULT_K = 25;   // 채점 기준(클수록 너그러움). 연결 모드에서는 서버 값을 씀
+  var UNLOCK = 70;      // 이 점수 이상이면 자물쇠 해제 연출
+
+  /* ------------------------------------------------------------------
+   * 색 계산 : sRGB → Lab → CIEDE2000 색차 → 0~100점
+   * ------------------------------------------------------------------ */
+  function hexRgb(h) { h = h.replace('#', ''); return [parseInt(h.substr(0, 2), 16), parseInt(h.substr(2, 2), 16), parseInt(h.substr(4, 2), 16)]; }
+  function rgbHex(c) { return '#' + c.map(function (v) { v = Math.max(0, Math.min(255, Math.round(v))); return (v < 16 ? '0' : '') + v.toString(16); }).join(''); }
+  function rgbCss(c) { return 'rgb(' + c.map(Math.round).join(',') + ')'; }
+  function lab(c) {
+    function lin(v) { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }
+    var R = lin(c[0]), G = lin(c[1]), B = lin(c[2]);
+    var X = (R * 0.4124564 + G * 0.3575761 + B * 0.1804375) / 0.95047;
+    var Y = (R * 0.2126729 + G * 0.7151522 + B * 0.0721750);
+    var Z = (R * 0.0193339 + G * 0.1191920 + B * 0.9503041) / 1.08883;
+    function f(t) { return t > 216 / 24389 ? Math.cbrt(t) : (24389 / 27 * t + 16) / 116; }
+    var fx = f(X), fy = f(Y), fz = f(Z);
+    return [116 * fy - 16, 500 * (fx - fy), 200 * (fy - fz)];
+  }
+  function de2000(p, q) {
+    var rad = Math.PI / 180, L1 = p[0], a1 = p[1], b1 = p[2], L2 = q[0], a2 = q[1], b2 = q[2];
+    var C1 = Math.sqrt(a1 * a1 + b1 * b1), C2 = Math.sqrt(a2 * a2 + b2 * b2), Cb = (C1 + C2) / 2, Cb7 = Math.pow(Cb, 7);
+    var G = 0.5 * (1 - Math.sqrt(Cb7 / (Cb7 + 6103515625)));
+    var a1p = (1 + G) * a1, a2p = (1 + G) * a2;
+    var C1p = Math.sqrt(a1p * a1p + b1 * b1), C2p = Math.sqrt(a2p * a2p + b2 * b2);
+    function hp(b, a) { if (a === 0 && b === 0) return 0; var h = Math.atan2(b, a) / rad; return h < 0 ? h + 360 : h; }
+    var h1p = hp(b1, a1p), h2p = hp(b2, a2p);
+    var dLp = L2 - L1, dCp = C2p - C1p, dhp = 0;
+    if (C1p * C2p !== 0) { dhp = h2p - h1p; if (dhp > 180) dhp -= 360; else if (dhp < -180) dhp += 360; }
+    var dHp = 2 * Math.sqrt(C1p * C2p) * Math.sin(dhp * rad / 2);
+    var Lbp = (L1 + L2) / 2, Cbp = (C1p + C2p) / 2, hbp;
+    if (C1p * C2p === 0) hbp = h1p + h2p;
+    else if (Math.abs(h1p - h2p) <= 180) hbp = (h1p + h2p) / 2;
+    else hbp = (h1p + h2p < 360) ? (h1p + h2p + 360) / 2 : (h1p + h2p - 360) / 2;
+    var T = 1 - 0.17 * Math.cos((hbp - 30) * rad) + 0.24 * Math.cos(2 * hbp * rad) + 0.32 * Math.cos((3 * hbp + 6) * rad) - 0.20 * Math.cos((4 * hbp - 63) * rad);
+    var dTh = 30 * Math.exp(-Math.pow((hbp - 275) / 25, 2));
+    var Cbp7 = Math.pow(Cbp, 7), Rc = 2 * Math.sqrt(Cbp7 / (Cbp7 + 6103515625));
+    var Sl = 1 + 0.015 * Math.pow(Lbp - 50, 2) / Math.sqrt(20 + Math.pow(Lbp - 50, 2)), Sc = 1 + 0.045 * Cbp, Sh = 1 + 0.015 * Cbp * T;
+    var Rt = -Math.sin(2 * dTh * rad) * Rc;
+    return Math.sqrt(Math.pow(dLp / Sl, 2) + Math.pow(dCp / Sc, 2) + Math.pow(dHp / Sh, 2) + Rt * (dCp / Sc) * (dHp / Sh));
+  }
+  function judge(target, mine, K) {
+    if (!mine) return { de: null, score: 0 };
+    var de = de2000(lab(target), lab(mine));
+    return { de: Math.round(de * 10) / 10, score: Math.round(1000 / (1 + Math.pow(de / (K || DEFAULT_K), 2))) / 10 };
+  }
+
+  /* ------------------------------------------------------------------
+   * 도우미
+   * ------------------------------------------------------------------ */
+  function $(s) { return document.querySelector(s); }
+  function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function show(id) { ['intro', 'play', 'end'].forEach(function (k) { $('#' + k).classList.toggle('hidden', k !== id); }); window.scrollTo(0, 0); }
+  function toast(msg, ms) { var t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(function () { t.remove(); }, ms || 2400); }
+  function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function vibrate(ms) { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) { } }
+
+  /* ------------------------------------------------------------------
+   * 루미나 아틀리에(Apps Script) 연결
+   * 주소 형식 : index.html#t=<세션토큰>&api=<웹앱 /exec 주소>
+   * ------------------------------------------------------------------ */
+  var hash = {};
+  location.hash.replace(/^#/, '').split('&').forEach(function (kv) { var i = kv.indexOf('='); if (i > 0) hash[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1)); });
+  var API = /^https:\/\/script\.google\.com\/(a\/macros\/[^\/]+\/|macros\/)s\/[\w-]+\/exec$/.test(hash.api || '') ? hash.api : '';
+  var TOKEN = /^[\w-]{20,60}$/.test(hash.t || '') ? hash.t : '';
+  var LINKED = !!(API && TOKEN);
+  // 토큰이 주소창·방문 기록에 오래 남지 않도록 지움(새로고침 대비 세션 저장소에만 보관)
+  try {
+    if (LINKED) { sessionStorage.setItem('lumina_hidden', JSON.stringify({ api: API, t: TOKEN })); history.replaceState(null, '', location.pathname + location.search); }
+    else { var keep = JSON.parse(sessionStorage.getItem('lumina_hidden') || 'null'); if (keep && keep.api && keep.t) { API = keep.api; TOKEN = keep.t; LINKED = true; } }
+  } catch (e) { }
+
+  function apiGet(action, params) {
+    var q = '?hx=' + encodeURIComponent(action) + '&t=' + encodeURIComponent(TOKEN);
+    Object.keys(params || {}).forEach(function (k) { q += '&' + k + '=' + encodeURIComponent(params[k]); });
+    return fetch(API + q, { method: 'GET', redirect: 'follow' }).then(readJson);
+  }
+  function apiPost(body) {   // text/plain 본문 → 브라우저 사전요청(preflight) 없이 Apps Script doPost로 전달
+    return fetch(API, { method: 'POST', redirect: 'follow', body: JSON.stringify(body) }).then(readJson);
+  }
+  function readJson(res) {
+    return res.text().then(function (t) {
+      var j; try { j = JSON.parse(t); } catch (e) { throw new Error('미션 센터 응답을 읽을 수 없어요. (웹앱 배포의 액세스 권한이 "모든 사용자"인지 확인해 주세요)'); }
+      if (j && j.error) throw new Error(j.error);
+      return j;
+    });
+  }
+
+  /* ------------------------------------------------------------------
+   * 상태
+   * ------------------------------------------------------------------ */
+  var S = {
+    level: 'leaf', K: DEFAULT_K, info: null,     // info : {name, school, cls}
+    targets: [], aid: null, round: 0, picks: [], results: [],
+    stream: null, fallback: false, phase: 'idle', t0: 0, raf: 0, liveTimer: 0, hidTimer: 0, fbImg: null, fbPoint: null
+  };
+  var probe = $('#probe'), pctx = probe.getContext('2d', { willReadFrequently: true });
+  var video = $('#cam'), freeze = $('#freeze'), fctx = freeze.getContext('2d');
+
+  /* ------------------------------------------------------------------
+   * 인트로
+   * ------------------------------------------------------------------ */
+  function renderRules() {
+    var L = LEVELS[S.level];
+    var r = [
+      '<b>목표 색</b>이 나오면 교실에서 <b>같은 색 물건</b>을 찾아요.',
+      '물건을 화면 가운데 <b>동그라미 안에 가득</b> 채우고 셔터를 눌러요. <b>' + L.time + '초</b>가 지나면 그 순간 동그라미 안의 색으로 <b>자동 촬영</b>돼요.',
+      '목표 색과 얼마나 비슷한지 <b>일치율(%)</b>로 채점해요. ' + UNLOCK + '% 이상이면 자물쇠가 풀려요!',
+      '자물쇠 <b>' + ROUNDS + '개</b>의 <b>평균 일치율</b>로 순위가 정해지고, 다시 도전하면 <b>최고 기록</b>만 남아요.'
+    ];
+    if (L.hideAfter === 0) r.splice(1, 0, '<b>기억력 모드!</b> 시작 전에만 색을 보여 주고, 찾는 동안에는 가려져요.');
+    else if (L.hideAfter) r.splice(1, 0, '<b>기억력 모드!</b> 찾기 시작하고 ' + L.hideAfter + '초 뒤에 목표 색이 가려져요.');
+    if (L.live) r.push('🌱 새싹 단계는 조준하는 동안 <b>실시간 일치율</b>이 보여요.');
+    $('#rules').innerHTML = r.map(function (x, i) { return '<li><span class="n">' + (i + 1) + '</span><span>' + x + '</span></li>'; }).join('');
+  }
+  function renderWho() {
+    var L = LEVELS[S.level];
+    if (LINKED && S.info) {
+      $('#who').innerHTML = '<span class="chip">🏫 ' + esc(S.info.school) + (S.info.cls ? ' · ' + esc(S.info.cls) : '') + '</span><span class="chip">🕵️ ' + esc(S.info.name) + ' 수사관</span><span class="chip lv-' + S.level + '">' + L.label + ' 단계</span>';
+    } else {
+      $('#who').innerHTML = '<span class="chip amber">🧪 테스트 모드</span><span class="chip lv-' + S.level + '">' + L.label + ' 단계</span>';
+      $('#testLv').classList.remove('hidden');
+      $('#lvsel').innerHTML = Object.keys(LEVELS).map(function (k) { return '<button data-lv="' + k + '" class="' + (k === S.level ? 'on' : '') + '">' + LEVELS[k].label + '<small>' + LEVELS[k].desc + '</small></button>'; }).join('');
+      [].forEach.call(document.querySelectorAll('#lvsel button'), function (b) { b.onclick = function () { S.level = b.dataset.lv; renderWho(); renderRules(); }; });
+    }
+  }
+  function ready(label) { var b = $('#btnStart'); b.disabled = false; b.innerHTML = label || '📷 카메라 켜고 시작'; }
+
+  function initIntro() {
+    renderRules();
+    if (!LINKED) { renderWho(); ready(); return; }
+    apiGet('session').then(function (r) {
+      S.info = { name: r.name, school: r.school, cls: r.cls || '' };
+      if (LEVELS[r.level]) S.level = r.level;
+      if (r.k) S.K = Number(r.k) || DEFAULT_K;
+      renderWho(); renderRules(); ready();
+    }).catch(function (e) {
+      $('#introErr').innerHTML = '⚠ ' + esc(e.message || e) + '<br><span class="faint">루미나 아틀리에 화면에서 히든 스테이지 버튼을 다시 눌러 들어와 주세요.</span>';
+      $('#btnStart').innerHTML = '입장할 수 없어요';
+    });
+  }
+
+  /* ------------------------------------------------------------------
+   * 카메라
+   * ------------------------------------------------------------------ */
+  function startCamera() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return Promise.reject(new Error('nocam'));
+    return navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } } })
+      .then(function (st) {
+        S.stream = st; video.srcObject = st;
+        return video.play().catch(function () { }).then(function () {
+          return new Promise(function (res) { if (video.videoWidth) res(); else video.onloadedmetadata = function () { res(); }; setTimeout(res, 2500); });
+        });
+      });
+  }
+  function stopCamera() {
+    if (S.stream) S.stream.getTracks().forEach(function (t) { t.stop(); });
+    S.stream = null; try { video.srcObject = null; } catch (e) { }
+  }
+  function camAlive() { return S.stream && S.stream.getVideoTracks().some(function (t) { return t.readyState === 'live'; }); }
+
+  /* 조준점(동그라미) 크기 · 화면 좌표 ↔ 원본 좌표 */
+  function ringPx() { return Math.round(Math.max(64, Math.min(window.innerWidth, window.innerHeight) * 0.2)); }
+  function layoutReticle() { document.documentElement.style.setProperty('--rd', ringPx() + 'px'); }
+  function cover(srcW, srcH) {
+    var W = $('#play').clientWidth, H = $('#play').clientHeight, s = Math.max(W / srcW, H / srcH);
+    return { s: s, ox: (W - srcW * s) / 2, oy: (H - srcH * s) / 2, W: W, H: H };
+  }
+  /** src(video/img)에서 화면 좌표 (x,y)를 중심으로 한 동그라미 안쪽 색. 반사광·그림자처럼 튀는 값은 위아래 15%씩 버리고 평균 */
+  function sampleAt(src, srcW, srcH, x, y) {
+    if (!srcW || !srcH) return null;
+    var m = cover(srcW, srcH), side = ringPx() * 0.72 / m.s;
+    var sx = (x - m.ox) / m.s - side / 2, sy = (y - m.oy) / m.s - side / 2;
+    sx = Math.max(0, Math.min(srcW - side, sx)); sy = Math.max(0, Math.min(srcH - side, sy));
+    var N = 32;
+    try { pctx.drawImage(src, sx, sy, side, side, 0, 0, N, N); } catch (e) { return null; }
+    var d = pctx.getImageData(0, 0, N, N).data, px = [];
+    for (var j = 0; j < N; j++) for (var i = 0; i < N; i++) {
+      var dx = i - N / 2 + 0.5, dy = j - N / 2 + 0.5;
+      if (dx * dx + dy * dy > N * N / 4) continue;          // 원 밖은 제외
+      var k = (j * N + i) * 4; px.push([d[k], d[k + 1], d[k + 2], 0.299 * d[k] + 0.587 * d[k + 1] + 0.114 * d[k + 2]]);
+    }
+    px.sort(function (a, b) { return a[3] - b[3]; });
+    var cut = Math.floor(px.length * 0.15), use = px.slice(cut, px.length - cut), r = 0, g = 0, b = 0;
+    use.forEach(function (p) { r += p[0]; g += p[1]; b += p[2]; });
+    return [Math.round(r / use.length), Math.round(g / use.length), Math.round(b / use.length)];
+  }
+  function sampleVideo() { var m = cover(1, 1); return sampleAt(video, video.videoWidth, video.videoHeight, m.W / 2, m.H / 2); }
+  function drawFrozen(src, srcW, srcH) {
+    var dpr = Math.min(2, window.devicePixelRatio || 1), m = cover(srcW, srcH);
+    freeze.width = Math.round(m.W * dpr); freeze.height = Math.round(m.H * dpr);
+    fctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    fctx.drawImage(src, m.ox, m.oy, srcW * m.s, srcH * m.s);
+  }
+  /** 찍은 화면을 메모리에서 지움 (캔버스 비우기 + 크기 0) */
+  function wipeFrozen() { fctx.setTransform(1, 0, 0, 1, 0, 0); fctx.clearRect(0, 0, freeze.width, freeze.height); freeze.width = 0; freeze.height = 0; pctx.clearRect(0, 0, 32, 32); }
+
+  /* ------------------------------------------------------------------
+   * 게임 진행
+   * ------------------------------------------------------------------ */
+  function localTargets() {
+    var e = shuffle(PALETTE.easy), h = shuffle(PALETTE.hard), list;
+    if (S.level === 'fruit') list = h.slice(0, 5);
+    else if (S.level === 'tree') list = shuffle(e.slice(0, 2).concat(h.slice(0, 3)));
+    else list = e.slice(0, 5);
+    return list.map(function (x) { return { name: x[0], hex: x[1] }; });
+  }
+
+  function beginAttempt() {
+    var b = $('#btnStart'); b.disabled = true; b.innerHTML = '<span class="spinner"></span> 카메라 켜는 중…';
+    $('#introErr').textContent = '';
+    var camP = camAlive() ? Promise.resolve() : startCamera().then(function () { S.fallback = false; }).catch(function (e) {
+      S.fallback = true;
+      toast('카메라 화면을 열 수 없어서 "사진 찍기" 방식으로 진행해요.', 3500);
+    });
+    var tgtP = LINKED ? apiGet('start').then(function (r) { S.aid = r.aid; if (LEVELS[r.level]) S.level = r.level; if (r.k) S.K = Number(r.k); return r.targets; })
+                      : Promise.resolve(localTargets());
+    Promise.all([camP, tgtP]).then(function (res) {
+      S.targets = res[1].map(function (t) { return { name: t.name, hex: t.hex, rgb: hexRgb(t.hex) }; });
+      S.round = 0; S.picks = []; S.results = [];
+      show('play'); layoutReticle(); setMode();
+      nextRound();
+    }).catch(function (e) {
+      stopCamera(); ready('📷 다시 시도');
+      $('#introErr').innerHTML = '⚠ ' + esc(e.message || e);
+    });
+  }
+  function setMode() {
+    $('#shutter').classList.toggle('hidden', S.fallback);
+    $('#fbPick').classList.toggle('hidden', !S.fallback);
+    $('#fbUse').classList.add('hidden');
+    $('#lCard').classList.toggle('hidden', S.fallback);
+    $('#cam').classList.toggle('hidden', S.fallback);
+  }
+
+  function nextRound() {
+    var L = LEVELS[S.level], tg = S.targets[S.round];
+    wipeFrozen(); S.fbImg = null; S.fbPoint = null;
+    $('#rres').classList.add('hidden');
+    $('#reticle').style.left = ''; $('#reticle').style.top = '';
+    $('#rnd').textContent = 'LOCK ' + (S.round + 1) + ' / ' + ROUNDS;
+    $('#sec').textContent = L.time; $('#sec').classList.remove('hurry'); $('#bar').classList.remove('hurry'); $('#barFill').style.transform = 'scaleX(1)';
+    $('#tCard').classList.remove('memory'); $('#tSw').style.background = tg.hex; $('#tSw').textContent = ''; $('#tNm').textContent = L.names ? tg.name : '';
+    $('#hint').textContent = S.fallback ? '"사진 찍기"를 눌러 물건을 찍고, 사진에서 물건을 콕 눌러요' : '가운데 동그라미 안에 물건을 가득 채우고 찰칵!';
+    if (S.fallback) { $('#fbUse').classList.add('hidden'); $('#fbPick').classList.remove('hidden'); }
+    // 시작 전 카운트다운 (목표 색 크게 보여 주기)
+    var cue = $('#cue'), n = 3;
+    cue.classList.remove('hidden');
+    function draw() {
+      cue.innerHTML = '<div class="chip amber">🔒 자물쇠 ' + (S.round + 1) + '번의 색 열쇠</div>' +
+        '<div class="big" style="background:' + tg.hex + '"></div>' +
+        (L.names ? '<div style="font-size:22px;font-weight:900">' + esc(tg.name) + '</div>' : '') +
+        (L.hideAfter === 0 ? '<div class="memo">🧠 잘 기억하세요! 찾는 동안에는 가려져요</div>' : L.hideAfter ? '<div class="memo">🧠 ' + L.hideAfter + '초 뒤에 가려져요</div>' : '<div class="muted">이 색과 같은 물건을 찾아라!</div>') +
+        '<div class="num">' + n + '</div>';
+    }
+    draw(); S.phase = 'cue';
+    var iv = setInterval(function () {
+      n--; if (n > 0) { draw(); return; }
+      clearInterval(iv); cue.classList.add('hidden'); startHunt();
+    }, 1000);
+  }
+
+  function startHunt() {
+    var L = LEVELS[S.level];
+    S.phase = 'hunt'; S.t0 = performance.now();
+    if (L.hideAfter === 0) hideTarget();
+    else if (L.hideAfter) S.hidTimer = setTimeout(hideTarget, L.hideAfter * 1000);
+    cancelAnimationFrame(S.raf); loop();
+  }
+  function hideTarget() { if (S.phase !== 'hunt') return; $('#tCard').classList.add('memory'); $('#tSw').textContent = '?'; $('#tNm').textContent = '기억해!'; }
+
+  function loop() {
+    if (S.phase !== 'hunt') return;
+    var L = LEVELS[S.level], el = (performance.now() - S.t0) / 1000, left = Math.max(0, L.time - el);
+    $('#sec').textContent = Math.ceil(left);
+    $('#barFill').style.transform = 'scaleX(' + (left / L.time) + ')';
+    var hurry = left <= 5; $('#sec').classList.toggle('hurry', hurry); $('#bar').classList.toggle('hurry', hurry);
+    // 조준 중인 색 (약 8번/초)
+    if (!S.fallback && performance.now() - S.liveTimer > 120) {
+      S.liveTimer = performance.now();
+      var c = sampleVideo();
+      if (c) {
+        $('#lSw').style.background = rgbCss(c); $('#lVal').textContent = c.join(' · ');
+        $('#livePct').textContent = L.live ? Math.round(judge(S.targets[S.round].rgb, c, S.K).score) + '%' : '';
+      }
+    }
+    if (left <= 0) { capture(true); return; }
+    S.raf = requestAnimationFrame(loop);
+  }
+
+  function capture(auto) {
+    if (S.phase !== 'hunt') return;
+    S.phase = 'judge'; cancelAnimationFrame(S.raf); clearTimeout(S.hidTimer);
+    var c = null;
+    if (!S.fallback) {
+      c = sampleVideo();
+      if (video.videoWidth) drawFrozen(video, video.videoWidth, video.videoHeight);
+    } else if (S.fbImg) {
+      var p = S.fbPoint || { x: cover(1, 1).W / 2, y: cover(1, 1).H / 2 };
+      c = sampleAt(S.fbImg, S.fbImg.naturalWidth, S.fbImg.naturalHeight, p.x, p.y);
+    }
+    if (S.fbImg) { try { URL.revokeObjectURL(S.fbImg.src); } catch (e) { } S.fbImg = null; }   // 올린 사진도 즉시 해제
+    $('#flash').classList.remove('go'); void $('#flash').offsetWidth; $('#flash').classList.add('go');
+    vibrate(40);
+    var tg = S.targets[S.round], j = judge(tg.rgb, c, S.K);
+    S.picks.push(c);
+    S.results.push({ target: tg, mine: c, de: j.de, score: j.score, auto: !!auto });
+    showRoundResult(S.results[S.results.length - 1]);
+  }
+
+  var CH = [['R', '빨강', '#ff5a5a'], ['G', '초록', '#4dff88'], ['B', '파랑', '#5a8cff']];
+  function channelTip(t, m) {
+    var d = [m[0] - t[0], m[1] - t[1], m[2] - t[2]], idx = [0, 1, 2].sort(function (a, b) { return Math.abs(d[b]) - Math.abs(d[a]); });
+    if (Math.abs(d[idx[0]]) < 18) return '세 빛의 양이 거의 같아요. <b>완벽한 색 열쇠!</b>';
+    var parts = [];
+    idx.forEach(function (i) { if (Math.abs(d[i]) >= 18 && parts.length < 2) parts.push('<b style="color:' + CH[i][2] + '">' + CH[i][1] + '(' + CH[i][0] + ')</b>이 ' + Math.abs(d[i]) + ' ' + (d[i] > 0 ? '많아요' : '부족해요')); });
+    var light = (d[0] + d[1] + d[2]) / 3;
+    return '내 색은 목표보다 ' + parts.join(', ') + '.' + (Math.abs(light) > 35 ? '<br>' + (light > 0 ? '전체적으로 더 <b>밝아요</b>. 조금 더 어두운 물건을 찾아볼까요?' : '전체적으로 더 <b>어두워요</b>. 빛이 잘 드는 곳에서 찍어 볼까요?') : '');
+  }
+  function showRoundResult(r) {
+    var t = r.target.rgb, m = r.mine, ok = r.score >= UNLOCK, last = S.round >= ROUNDS - 1;
+    var bars = m ? '<div class="chan">' + CH.map(function (c, i) {
+      return '<span class="k" style="color:' + c[2] + '">' + c[0] + '</span><div class="tr"><i class="t" style="width:' + (t[i] / 2.55) + '%;background:' + c[2] + '"></i><i class="m" style="width:' + (m[i] / 2.55) + '%;background:' + c[2] + '"></i></div><span class="d">' + (m[i] - t[i] > 0 ? '+' : '') + (m[i] - t[i]) + '</span>';
+    }).join('') + '</div><p class="faint" style="font-size:11px;margin-top:4px">막대 위 흐린 줄 = 목표 · 아래 진한 줄 = 내 색</p>' : '';
+    $('#rres').innerHTML = '<div class="hud ' + (ok ? 'green' : 'red') + '" style="--cut:20px">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center"><span class="chip">🔒 자물쇠 ' + (S.round + 1) + ' / ' + ROUNDS + '</span>' + (r.auto ? '<span class="chip amber">⏱ 시간 초과 · 자동 촬영</span>' : '') + '</div>' +
+      '<div class="pair"><div class="c"><div class="sw" style="background:' + r.target.hex + '"></div><div class="lb">🎯 목표' + (LEVELS[S.level].names ? ' · ' + esc(r.target.name) : '') + '</div><div class="v">' + t.join(' · ') + '</div></div>' +
+        '<div class="vs">VS</div>' +
+        '<div class="c"><div class="sw" style="background:' + (m ? rgbCss(m) : 'repeating-linear-gradient(-45deg,#222 0 8px,#333 8px 16px)') + '"></div><div class="lb">📷 내가 찾은 색</div><div class="v">' + (m ? m.join(' · ') : '없음') + '</div></div></div>' +
+      '<div class="score" style="color:' + (ok ? 'var(--green)' : 'var(--red)') + '">' + r.score.toFixed(1) + '<small>%</small></div>' +
+      '<div class="verdict">' + (ok ? '🔓 자물쇠가 풀렸어요!' : m ? '🔒 아깝다! 자물쇠가 꿈쩍도 안 해요' : '🔒 사진을 찍지 못했어요') + '</div>' +
+      (m ? '<p class="faint" style="text-align:center;font-size:12px;margin-top:2px">색 차이(ΔE) ' + r.de + ' · 작을수록 사람 눈에 비슷해 보여요</p>' : '') +
+      bars + (m ? '<p class="tip">' + channelTip(t, m) + '</p>' : '') +
+      '<button class="hbtn fill" id="btnNext" style="width:100%;margin-top:14px">' + (last ? '결과 보기 ▶' : '다음 자물쇠 ▶') + '</button></div>';
+    $('#rres').classList.remove('hidden');
+    $('#btnNext').onclick = function () {
+      wipeFrozen();
+      S.round++;
+      if (S.round >= ROUNDS) finish(); else nextRound();
+    };
+  }
+
+  /* ------------------------------------------------------------------
+   * 카메라를 못 쓸 때 : 폰 기본 카메라로 찍고, 사진에서 물건을 눌러 고르기
+   * ------------------------------------------------------------------ */
+  $('#fbPick').onclick = function () { if (S.phase === 'hunt') $('#fbFile').click(); };
+  $('#fbFile').onchange = function () {
+    var f = this.files && this.files[0]; this.value = '';
+    if (!f || S.phase !== 'hunt') return;
+    var img = new Image();
+    img.onload = function () {
+      if (S.phase !== 'hunt') { URL.revokeObjectURL(img.src); return; }
+      S.fbImg = img; drawFrozen(img, img.naturalWidth, img.naturalHeight);
+      var m = cover(1, 1); S.fbPoint = { x: m.W / 2, y: m.H / 2 };
+      $('#fbUse').classList.remove('hidden'); $('#hint').textContent = '물건이 있는 곳을 콕 누르고 "이 색으로 결정"!';
+    };
+    img.src = URL.createObjectURL(f);
+  };
+  $('#play').addEventListener('pointerdown', function (e) {
+    if (!S.fallback || !S.fbImg || S.phase !== 'hunt') return;
+    if (e.target.closest('button')) return;
+    var r = $('#play').getBoundingClientRect();
+    S.fbPoint = { x: e.clientX - r.left, y: e.clientY - r.top };
+    $('#reticle').style.left = S.fbPoint.x + 'px'; $('#reticle').style.top = S.fbPoint.y + 'px';
+  });
+  $('#fbUse').onclick = function () { capture(false); };
+  $('#shutter').onclick = function () { capture(false); };
+
+  /* ------------------------------------------------------------------
+   * 최종 결과 + 기록 제출
+   * ------------------------------------------------------------------ */
+  function finish() {
+    S.phase = 'done'; stopCamera(); wipeFrozen();
+    var avg = Math.round(S.results.reduce(function (a, r) { return a + r.score; }, 0) / ROUNDS * 10) / 10;
+    S.avg = avg;
+    var opened = S.results.filter(function (r) { return r.score >= UNLOCK; }).length;
+    var html = '<div class="brand"><svg width="30" height="30" viewBox="0 0 64 64" style="mix-blend-mode:screen"><circle cx="25" cy="25" r="15" fill="#ff3b3b" opacity=".8"/><circle cx="39" cy="25" r="15" fill="#2bff6a" opacity=".8"/><circle cx="32" cy="37" r="15" fill="#3b6bff" opacity=".8"/></svg><div><div class="t1">HIDDEN STAGE CLEAR</div><div class="t2">RGB 색 자물쇠 · ' + LEVELS[S.level].label + ' 단계</div></div></div>' +
+      '<div class="hud ' + (opened === ROUNDS ? 'green' : 'amber') + '" style="--cut:24px;text-align:center">' +
+        '<div class="locks">' + S.results.map(function (r) { return '<i class="' + (r.score >= UNLOCK ? 'ok' : 'no') + '">' + (r.score >= UNLOCK ? '🔓' : '🔒') + '</i>'; }).join('') + '</div>' +
+        '<p class="muted" style="margin-top:8px">평균 일치율</p><div class="avg glow">' + avg.toFixed(1) + '<small>%</small></div>' +
+        '<p style="font-weight:900;margin-top:4px">' + (opened === ROUNDS ? '🎉 자물쇠 5개를 모두 풀었어요! 범인이 달아난 길이 열렸어요!' : '자물쇠 ' + opened + '개를 풀었어요. 다시 도전해서 모두 풀어 봐요!') + '</p>' +
+      '</div>' +
+      '<div class="hud dim">' + S.results.map(function (r, i) {
+        return '<div class="sumrow"><span class="orb faint">' + (i + 1) + '</span><span class="sw" style="background:' + r.target.hex + '"></span><span class="sw" style="background:' + (r.mine ? rgbCss(r.mine) : '#222') + '"></span><span class="faint" style="font-size:12px">' + (LEVELS[S.level].names ? esc(r.target.name) : '') + (r.auto ? ' ⏱' : '') + '</span><span class="pc" style="color:' + (r.score >= UNLOCK ? 'var(--green)' : 'var(--red)') + '">' + r.score.toFixed(1) + '%</span></div>';
+      }).join('') + '<p class="faint" style="font-size:11.5px;margin-top:8px">왼쪽 = 목표 색 · 오른쪽 = 내가 찾은 색 · ⏱ = 시간 초과 자동 촬영</p></div>' +
+      '<div id="rankArea">' + (LINKED ? '<div class="hud dim" style="text-align:center"><span class="spinner"></span> 기록 저장 · 순위 계산 중…</div>' : '<p class="note" style="text-align:center">🧪 테스트 모드라서 기록은 저장되지 않았어요.</p>') + '</div>' +
+      '<div class="hud dim"><p class="story" style="font-size:14px">💡 <b>카메라도 눈처럼 빛을 R·G·B로 나눠 기록해요.</b> 그래서 같은 물건이라도 조명이 밝은지, 어떤 색 조명인지에 따라 R·G·B 값이 달라져요. 오늘 찍은 색이 목표와 달랐던 이유를 조명과 연결해 생각해 보세요!</p></div>' +
+      '<div style="display:flex;gap:10px;flex-wrap:wrap">' +
+        '<button class="hbtn fill" id="btnAgain" style="flex:1;min-width:150px">다시 도전 ↻</button>' +
+        (LINKED ? '<a class="hbtn amber" href="' + esc(API) + '?page=board&stage=H" target="_blank" rel="noopener" style="flex:1;min-width:150px">🏆 명예의 전당</a>' +
+                  '<a class="hbtn dim" href="' + esc(API) + '" style="flex:1;min-width:150px">루미나 아틀리에로</a>' : '') +
+      '</div>';
+    $('#end').innerHTML = html; show('end');
+    $('#btnAgain').onclick = function () { show('intro'); ready(); window.scrollTo(0, 0); $('#btnStart').click(); };
+    if (LINKED) submit();
+  }
+  function submit() {
+    var body = { hx: 'submit', t: TOKEN, aid: S.aid, picks: S.picks.map(function (c) { return c ? c : null; }), auto: S.results.map(function (r) { return r.auto ? 1 : 0; }) };
+    apiPost(body).then(function (r) {
+      var me = S.info || {};
+      var top = (r.top || []).map(function (p) { return '<div class="' + (p.me ? 'me' : '') + '"><span>' + p.rank + '. ' + esc(p.name) + (p.me ? ' (나)' : '') + '</span><span class="orb">' + Number(p.score).toFixed(1) + '%</span></div>'; }).join('');
+      $('#rankArea').innerHTML =
+        '<div style="text-align:center;margin-bottom:10px">' + (r.improved ? '<span class="chip amber" style="font-size:14px;padding:6px 14px">★ ' + (r.prevBest == null ? '첫 기록 등록!' : '최고 기록 갱신! (이전 ' + Number(r.prevBest).toFixed(1) + '%)') + '</span>' : '<span class="chip" style="font-size:14px;padding:6px 14px">나의 최고 기록 ' + Number(r.best).toFixed(1) + '% 유지</span>') +
+        (Math.abs(Number(r.avg) - S.avg) > 0.15 ? '<p class="faint" style="font-size:12px;margin-top:6px">서버에서 다시 계산한 평균: ' + Number(r.avg).toFixed(1) + '%</p>' : '') + '</div>' +
+        '<div class="ranks">' +
+          '<div class="hud sm dim" style="padding:12px;text-align:center"><div class="faint" style="font-size:12.5px">' + (me.cls ? esc(me.cls) + ' 학급 순위' : '우리 학교 순위') + '</div><div class="n">' + (r.classRank || '-') + '<small class="faint" style="font-size:14px"> / ' + (r.classTotal || 0) + '명</small></div></div>' +
+          '<div class="hud sm dim" style="padding:12px;text-align:center"><div class="faint" style="font-size:12.5px">전체 순위 (' + LEVELS[S.level].label + ')</div><div class="n">' + (r.rank || '-') + '<small class="faint" style="font-size:14px"> / ' + (r.total || 0) + '명</small></div></div>' +
+        '</div>' +
+        (top ? '<div class="hud dim" style="margin-top:10px"><h2 style="font-size:15px;margin-bottom:6px">🏆 ' + (me.cls ? esc(me.cls) : '우리 학교') + ' TOP 5 <small class="faint" style="font-weight:500">· 학급 평균 ' + (r.classAvg != null ? Number(r.classAvg).toFixed(1) + '%' : '-') + '</small></h2><div class="top5">' + top + '</div></div>' : '');
+    }).catch(function (e) {
+      $('#rankArea').innerHTML = '<div class="hud red"><p class="err">저장 실패: ' + esc(e.message || e) + '</p><button class="hbtn" id="btnRetry" style="margin-top:10px">다시 저장</button></div>';
+      $('#btnRetry').onclick = function () { $('#rankArea').innerHTML = '<div class="hud dim" style="text-align:center"><span class="spinner"></span> 다시 저장 중…</div>'; submit(); };
+    });
+  }
+
+  /* ------------------------------------------------------------------
+   * 기타
+   * ------------------------------------------------------------------ */
+  $('#btnStart').onclick = beginAttempt;
+  window.addEventListener('resize', layoutReticle);
+  // 다른 앱으로 나갔다 오면(폰에서 카메라가 꺼짐) 카메라 다시 켜기
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden || S.fallback || ['hunt', 'cue', 'judge'].indexOf(S.phase) < 0) return;
+    if (!camAlive()) startCamera().catch(function () { S.fallback = true; setMode(); toast('카메라를 다시 켤 수 없어서 "사진 찍기" 방식으로 바꿨어요.', 3500); });
+  });
+  window.addEventListener('pagehide', function () { stopCamera(); wipeFrozen(); });
+
+  // 테스트·점검용 (브라우저 콘솔에서 확인 가능)
+  window.LUMINA_RGB = { judge: judge, de2000: de2000, lab: lab, hexRgb: hexRgb };
+  initIntro();
+})();
+</script>
+</body>
+</html>
